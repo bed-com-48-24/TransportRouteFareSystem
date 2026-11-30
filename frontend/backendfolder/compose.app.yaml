@@ -26,7 +26,7 @@ services:
       NODE_ENV: production
       # Matches frontend/.env.local BACKEND_API_URL=http://localhost:3001.
       PORT: 3001
-      CORS_ORIGIN: http://localhost:3000
+      CORS_ORIGIN: "http://localhost:3000,http://test-maggiefrontend-sgapw4-1228ed-169-58-167-64.sslip.io"
       DB_HOST: db
       DB_PORT: 5432
       DB_USER: yenda

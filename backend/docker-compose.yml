@@ -34,7 +34,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       PORT: ${PORT:-3001}
-      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+      CORS_ORIGIN: "${CORS_ORIGIN:-http://localhost:3000,http://test-maggiefrontend-sgapw4-1228ed-169-58-167-64.sslip.io}"
 
       # External database connection - override these for your real database
       DB_HOST: ${DB_HOST:-host.docker.internal}

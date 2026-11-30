@@ -11,10 +11,14 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   // The browser calls the backend directly using NEXT_PUBLIC_BACKEND_API_URL.
+  const defaultCorsOrigins = [
+    'http://localhost:3000',
+    'http://test-maggiefrontend-sgapw4-1228ed-169-58-167-64.sslip.io',
+  ];
   const allowedOrigins = (
     process.env.CORS_ORIGIN ??
     process.env.FRONTEND_URL ??
-    'http://localhost:3000'
+    defaultCorsOrigins.join(',')
   )
     .split(',')
     .map((origin) => origin.trim())
