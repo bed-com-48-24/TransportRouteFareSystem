@@ -10,6 +10,7 @@ import { AuthController } from './auth.controller';
 import { User } from './entities/user.entity';
 import { TokenBlacklist } from './entities/token-blacklist.entity';
 import { RefreshToken } from './entities/refresh-token.entity';
+import { RoleRequest } from './entities/role-request.entity';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
 @Module({
@@ -18,6 +19,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
       User,
       TokenBlacklist,
       RefreshToken,
+      RoleRequest,
     ]),
     PassportModule,
     JwtModule.registerAsync({

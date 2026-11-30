@@ -2,7 +2,13 @@
   "name": "transport-route-fare-system",
   "private": true,
   "scripts": {
-    "start:dev": "npm --prefix frontend run dev",
-    "dev": "npm --prefix frontend run dev"
+    "dev": "node scripts/dev.mjs",
+    "start:dev": "npm run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run start:dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "start": "node scripts/dev.mjs --prod",
+    "check:integration": "node scripts/check-integration.mjs",
+    "test:frontend": "npm --prefix frontend run test:seat-availability"
   }
 }

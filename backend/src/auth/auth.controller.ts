@@ -59,4 +59,38 @@ export class AuthController {
   me(@Req() req: any) {
     return this.auth.me(req.user.userId);
   }
+
+  @ApiBearerAuth('access-token')
+  @UseGuards(JwtAuthGuard)
+  @Post('request-admin')
+  requestAdmin(@Req() req: any, @Body() dto: RequestRoleDto) {
+    return this.auth.requestRole(req.user.userId, RequestType.ADMIN, dto);
+  }
+
+  @ApiBearerAuth('access-token')
+  @UseGuards(JwtAuthGuard)
+  @Post('request-driver')
+  requestDriver(@Req() req: any, @Body() dto: RequestRoleDto) {
+    return this.auth.requestRole(req.user.userId, RequestType.DRIVER, dto);
+  }
+
+  @ApiBearerAuth('access-token')
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  @Get('requests')
+  listRequests(@Query('type') type?: string) {
+    const requestedType =
+      type === 'admin'
+        ? RequestType.ADMIN
+        : type === 'driver'
+          ? RequestType.DRIVER
+          : undefined;
+    return this.auth.listRoleRequests(requestedType);
+  }
+
+  @ApiBearerAuth('access-token')
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  @Post('requests/:id/approve')
+  approveRequest(@Param('id', ParseIntPipe) id: number) {
+    return this.auth.approveRoleRequest(id);
+  }
 }
