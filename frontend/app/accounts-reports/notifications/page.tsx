@@ -6,10 +6,16 @@ import ListPagination from "@/components/ListPagination";
 import { usePagedItems } from "@/components/usePagedItems";
 import { KEYS } from "@/lib/seed";
 import { loadList, saveList, useStoredList } from "@/lib/storage";
-import type { NotificationItem } from "@/lib/types";
+type MockNotification = {
+  id: string;
+  title: string;
+  message: string;
+  createdAt: string;
+  readAt?: string;
+};
 
 export default function NotificationsPage() {
-  const notifications = useStoredList<NotificationItem>(KEYS.notifications, []);
+  const notifications = useStoredList<MockNotification>(KEYS.notifications, []);
   const [unreadOnly, setUnreadOnly] = useState(false);
   const unreadCount = notifications.filter((item) => !item.readAt).length;
   const shown = notifications.filter((item) => !unreadOnly || !item.readAt);
@@ -18,14 +24,14 @@ export default function NotificationsPage() {
   });
 
   function markRead(id: string) {
-    const updated = loadList<NotificationItem>(KEYS.notifications, []).map((item) =>
+    const updated = loadList<MockNotification>(KEYS.notifications, []).map((item) =>
       item.id === id ? { ...item, readAt: new Date().toISOString() } : item,
     );
     saveList(KEYS.notifications, updated);
   }
 
   function markAllRead() {
-    saveList(KEYS.notifications, loadList<NotificationItem>(KEYS.notifications, []).map((item) =>
+    saveList(KEYS.notifications, loadList<MockNotification>(KEYS.notifications, []).map((item) =>
       item.readAt ? item : { ...item, readAt: new Date().toISOString() },
     ));
   }

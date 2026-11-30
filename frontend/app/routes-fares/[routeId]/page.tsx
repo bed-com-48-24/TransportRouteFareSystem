@@ -13,8 +13,8 @@ export default function RouteDetailsPage() {
   const { routeId } = useParams<{ routeId: string }>();
   const routes = useStoredList<RouteItem>(KEYS.routes, SEED_ROUTES);
   const fares = useStoredList<FareItem>(KEYS.fares, SEED_FARES);
-  const schedules = useStoredList<Trip>(KEYS.schedules, TRIPS);
-  const route = routes.find((item) => item.id === routeId && item.active !== false);
+  const schedules = useStoredList<Trip>(KEYS.trips, TRIPS);
+  const route = routes.find((item) => item.id === routeId && item.isActive !== false);
   const fare = route ? fares.find((item) => item.routeId === route.id) : undefined;
   const departures = route
     ? schedules.filter((item) => item.route === `${route.origin} → ${route.destination}`)
@@ -26,20 +26,20 @@ export default function RouteDetailsPage() {
     return <main className="module-shell"><h1>Route not found</h1><p>This route is not available in the sample data.</p><Link href="/routes-fares">Back to routes</Link></main>;
   }
 
-  const stops = route.stops?.length ? route.stops : [route.origin, route.destination];
+  const stops = [route.origin, route.destination];
   return (
     <main className="module-shell">
       <header className="module-intro">
-        <p className="module-eyebrow">{route.companyName ?? "SBUS"} · ROUTE DETAILS</p>
-        <h1>{route.name ?? `${route.origin} - ${route.destination}`}</h1>
-        <p>{route.service} · {route.transfers ?? 0} transfer(s){route.featured ? " · Featured route" : ""}</p>
+        <p className="module-eyebrow">SBUS · ROUTE DETAILS</p>
+        <h1>{route.origin} - {route.destination}</h1>
+        <p>{route.service}{route.featured ? " · Featured route" : ""}</p>
         <div className="module-shortcuts"><Link href="/routes-fares">← Route search</Link><Link href="/transport-booking">Browse trips</Link></div>
       </header>
       <section className="module-section">
         <div className="module-card-grid">
           <article className="trip-choice"><h2>Ordered stops</h2><ol>{stops.map((stop, index) => <li key={`${stop}-${index}`}>{index + 1}. {stop}</li>)}</ol></article>
-          <article className="trip-choice"><h2>Fare information</h2><p>{fare ? `MWK ${fare.amount.toLocaleString("en-MW")}` : "Fare estimate unavailable"}</p><p>{route.fareIsEstimate === false ? "Published reference fare" : "Sample estimate only"}</p><p>Pickup: {route.pickupLocation ?? route.origin}</p></article>
-          <article className="trip-choice"><h2>Route information</h2><p>Duration: {route.duration ? `${route.duration} minutes` : "Not provided"}</p><p>Map distance: {route.mapDistance ? `${route.mapDistance} km` : "Not provided"}</p><p>Departures: {route.departureTimes?.join(", ") || "See schedules"}</p></article>
+          <article className="trip-choice"><h2>Fare information</h2><p>{fare ? `MWK ${fare.amount.toLocaleString("en-MW")}` : "Fare estimate unavailable"}</p><p>Sample estimate only</p><p>Pickup: {route.pickupLocation ?? route.origin}</p></article>
+          <article className="trip-choice"><h2>Route information</h2><p>Distance: {route.distance ? `${route.distance} km` : "Not provided"}</p><p>Intermediate stops: {route.intermediateStopIds?.length ?? 0}</p><p>Sample departures: {departures.length}</p></article>
         </div>
       </section>
       <section className="module-section">

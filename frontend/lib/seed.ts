@@ -8,6 +8,7 @@ export const KEYS = {
   bookings: "routewise-bookings-v1", 
   trips: "routewise-trips-v1",
   notifications: "routewise-notifications-v1",
+  profile: "routewise-profile-v1",
   savedRoutes: "routewise-saved-routes-v1",
   session: "routewise-session-v1",
 } as const;
