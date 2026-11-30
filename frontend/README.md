@@ -4,21 +4,24 @@ A simple transport information prototype for passengers planning journeys in Mal
 
 ## Run locally
 
-From the repository root, run:
+Prerequisites: Node.js 20+ and npm. The frontend uses port **3000** and the backend uses **3001**.
+
+1. Copy `backend/.env.example` to `backend/.env` and set `DB_*` and `JWT_SECRET` for your database.
+2. From the repository root, run:
 
 ```bash
-npm run start:dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-From the `frontend` directory, either command works:
-
-```bash
-npm run start:dev
-# or
 npm run dev
 ```
+
+This starts both services:
+
+- Frontend: [http://localhost:3000](http://localhost:3000)
+- Backend API: `http://localhost:3001/api/v1`
+- Swagger UI: `http://localhost:3001/docs`
+
+To run one side at a time, use `npm run dev:frontend` and `npm run dev:backend` from the repository root, or `npm run dev` inside `frontend` / `backend`.
+
+The browser calls the same-origin paths `/backend-api/*` and `/backend-root/*`. Next.js rewrites them to `BACKEND_API_URL` + `BACKEND_API_PREFIX` and to the backend root. The backend does not send CORS headers, so browser code must not call the direct backend URL. Server-side service calls use the direct URL from `BACKEND_API_URL`. Override the defaults in `frontend/.env.local` (see `frontend/.env.example`).
 
 ## Passenger pages
 
@@ -84,14 +87,18 @@ Legacy names `--navy`, `--navy-light`, `--line`, `--muted`, `--background`, and 
 
 ## Validation
 
+From the repository root:
+
 ```bash
-npm run test:seat-availability
-npm run lint
+npm run check:integration
 npm run build
+npm run test:frontend
 ```
+
+From `frontend`, `npm run lint` runs ESLint. `npm run check:integration` starts a temporary mock backend and verifies that both Next.js proxy paths reach the configured backend URLs.
 
 ## Prototype limitations
 
-This project stores accounts, reports, routes, fares, stops, admin-created trip schedules, reservations, and in-app booking notifications in the current browser. An administrator adds a route schedule with a future date, times, seat capacity, and fare; passengers can book only an exact matching route and date. If none exists, the booking page says the trip was not scheduled. Account creation uses an existing email address; it does not create Google/Gmail accounts or verify company email addresses. Location access requires browser permission and suggests an approximate supported starting town; if access is unavailable, the passenger can enter a town manually. Data is not shared between devices, and browser-side administrator access is not production security. Checkout is a demo: no money is collected, and the demo mobile-money/bank details and payment PIN are never stored or sent anywhere.
+Accounts, routes, fares, stops, schedules, bookings, payments, and notifications are stored by the backend; browser storage is only an offline/demo fallback where noted. An administrator adds a route schedule with a future date, times, seat capacity, and fare; passengers can book only an exact matching route and date. If none exists, the booking page says the trip was not scheduled. Account creation uses an existing email address; it does not create Google/Gmail accounts or verify company email addresses. Location access requires browser permission and suggests an approximate supported starting town; if access is unavailable, the passenger can enter a town manually. Data is not shared between devices, and browser-side administrator access is not production security. Checkout is a demo: no money is collected, and the demo mobile-money/bank details and payment PIN are never stored or sent anywhere.
 
 The map pages request road-following geometry from the public OSRM routing demo service using OpenStreetMap road data. The service is external, keyless, and has no availability guarantee; while a request is pending or if it fails, a dashed direct-line connection remains visible. Road geometry depends on mapped roads and driving access, and is an estimate rather than an operator-verified itinerary.

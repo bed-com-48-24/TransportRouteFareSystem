@@ -1,3 +1,20 @@
+## Integration with the frontend
+
+Copy `.env.example` to `.env` and set the database credentials and `JWT_SECRET`. The backend listens on **3001** by default, matching `frontend/.env.local`:
+
+```bash
+npm install
+npm run start:dev
+```
+
+- API prefix: `/api/v1` (payments and notifications are mounted at the root)
+- Health/base check: `http://localhost:3001/`
+- Swagger UI: `http://localhost:3001/docs`
+- Frontend proxy: `http://localhost:3000/backend-api/*` → `http://localhost:3001/api/v1/*`
+- Frontend root proxy: `http://localhost:3000/backend-root/*` → `http://localhost:3001/*`
+
+The backend intentionally sends no CORS headers. Browser requests must go through the Next.js rewrites above, not directly to this origin. From the repository root, `npm run dev` starts both apps and `npm run check:integration` verifies both proxy paths.
+
 <p align="center">
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>
