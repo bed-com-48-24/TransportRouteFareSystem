@@ -1,5 +1,6 @@
 # Builds the backend from the local Dockerfile (no image is pulled).
-# Set these variables in Dokploy's Environment tab / a .env file:
+# Every variable has a default so the stack starts with no extra configuration.
+# Override these in Dokploy's Environment tab / a .env file for real deployments:
 #   DB_HOST, DB_PORT, DB_USER, DB_PASS, DB_NAME, JWT_SECRET
 # Optional: NODE_ENV, PORT, JWT_EXPIRES_IN, JWT_REFRESH_DAYS, HOLD_MINUTES
 #
@@ -33,19 +34,20 @@ services:
       NODE_ENV: ${NODE_ENV:-production}
       PORT: ${PORT:-3000}
 
-      # External database connection (compose reads these from .env)
+      # External database connection - override these for your real database
       DB_HOST: ${DB_HOST:-host.docker.internal}
       DB_PORT: ${DB_PORT:-5432}
-      DB_USER: ${DB_USER}
-      DB_PASS: ${DB_PASS}
-      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASS: ${DB_PASS:-postgres}
+      DB_NAME: ${DB_NAME:-yendaroute}
 
       # Aliases used by data-source.ts / migration-source.ts
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASS}
-      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASS:-postgres}
+      POSTGRES_DB: ${DB_NAME:-yendaroute}
 
-      JWT_SECRET: ${JWT_SECRET}
+      # Dev fallback only - generate a real one with: openssl rand -base64 32
+      JWT_SECRET: ${JWT_SECRET:-yendaroute-local-dev-secret-change-me}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
       JWT_REFRESH_DAYS: ${JWT_REFRESH_DAYS:-7}
       HOLD_MINUTES: ${HOLD_MINUTES:-10}
