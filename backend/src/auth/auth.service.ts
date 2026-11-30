@@ -103,13 +103,14 @@ export class AuthService {
       throw new ConflictException('A pending role request already exists');
     }
 
-    const request = this.roleRequests.create({
-      userId,
-      type,
-      status: RequestStatus.PENDING,
-      reason: type === RequestType.ADMIN ? dto.reason ?? null : null,
-      licenseId: type === RequestType.DRIVER ? dto.licenseId ?? null : null,
-    });
+    // Construct explicitly: TypeORM's create() overloads reject the relation
+    // id field in a DeepPartial literal when strict typing is enabled.
+    const request = new RoleRequest();
+    request.userId = userId;
+    request.type = type;
+    request.status = RequestStatus.PENDING;
+    request.reason = type === RequestType.ADMIN ? dto.reason : undefined;
+    request.licenseId = type === RequestType.DRIVER ? dto.licenseId : undefined;
     await this.roleRequests.save(request);
 
     return {
