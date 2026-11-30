@@ -1,7 +1,10 @@
 # Builds the backend from the local Dockerfile (no image is pulled).
-# Set these variables in a .env file next to this file:
+# Set these variables in Dokploy's Environment tab / a .env file:
 #   DB_HOST, DB_PORT, DB_USER, DB_PASS, DB_NAME, JWT_SECRET
 # Optional: NODE_ENV, PORT, JWT_EXPIRES_IN, JWT_REFRESH_DAYS, HOLD_MINUTES
+#
+# Dokploy deploys this on the shared "dokploy" network and routes traffic
+# through its Traefik proxy, so no host port is published here.
 
 services:
   backend:
@@ -11,8 +14,21 @@ services:
     image: yendaroute-backend:local
     container_name: yendaroute_backend
     restart: unless-stopped
-    ports:
-      - "${PORT:-3000}:${PORT:-3000}"
+    # Do NOT publish 3000 here: Dokploy/Traefik already binds the host ports.
+    # The app still listens on 3000 inside the container.
+    # ports:
+    #   - "3000:3000"
+
+    # Manage routing through the Domains tab in Dokploy. If you prefer to set
+    # labels here instead, uncomment and replace your-domain.com:
+    # labels:
+    #   - "traefik.enable=true"
+    #   - "traefik.docker.network=dokploy"
+    #   - "traefik.http.routers.yendaroute.rule=Host(`your-domain.com`)"
+    #   - "traefik.http.routers.yendaroute.entrypoints=websecure"
+    #   - "traefik.http.routers.yendaroute.tls.certresolver=letsencrypt"
+    #   - "traefik.http.services.yendaroute.loadbalancer.server.port=3000"
+
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       PORT: ${PORT:-3000}
@@ -34,7 +50,14 @@ services:
       JWT_REFRESH_DAYS: ${JWT_REFRESH_DAYS:-7}
       HOLD_MINUTES: ${HOLD_MINUTES:-10}
 
-    # Allows DB_HOST=host.docker.internal to reach a database on the host
-    # machine (needed on Linux; harmless on Windows/macOS).
+    # Only needed if DB_HOST=host.docker.internal points at a DB on the server
+    # (set DB_HOST to your remote DB hostname instead if it is hosted elsewhere).
     extra_hosts:
       - "host.docker.internal:host-gateway"
+
+    networks:
+      - dokploy
+
+networks:
+  dokploy:
+    external: true
