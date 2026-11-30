@@ -159,6 +159,7 @@ try {
       NEXT_PUBLIC_API_ROOT_PROXY_PATH: rootProxyPath,
     },
     stdio: ["ignore", "pipe", "pipe"],
+    shell: process.platform === "win32",
   });
 
   const capture = (chunk) => {

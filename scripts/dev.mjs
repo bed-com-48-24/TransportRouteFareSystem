@@ -11,6 +11,7 @@ function start(label, args, env) {
     cwd: process.cwd(),
     env,
     stdio: "inherit",
+    shell: process.platform === "win32",
   });
 
   child.on("exit", (code, signal) => {
