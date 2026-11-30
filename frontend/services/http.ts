@@ -1,10 +1,9 @@
 import {
-  getApiProxyPath,
   getBackendDocsUrl,
   getBackendOrigin,
   getDirectBackendApiUrl,
   getPublicBackendApiUrl,
-  getRootProxyPath,
+  getPublicBackendRootUrl,
 } from "../config/backend-urls";
 import { getAccessToken } from "./auth-storage";
 import type { Paginated } from "./types";
@@ -32,7 +31,7 @@ export type RequestOptions = {
   headers?: Record<string, string>;
 };
 
-/** Direct backend API base, for documentation links only (never browser fetches). */
+/** Browser-facing backend API base. Root-mounted endpoints use getPublicBackendRootUrl(). */
 export const backendApiUrl = getPublicBackendApiUrl();
 
 /** Swagger UI for the backend. */
@@ -114,10 +113,10 @@ function errorFromBody(body: unknown, status: number): ApiError {
 }
 
 function baseUrl(scope: ApiScope): string {
-  // The backend sends no CORS headers, so the browser uses same-origin paths
-  // that next.config.ts rewrites. Server-side calls go straight to the backend.
+  // Browser calls use the configured public backend URL. Server-side calls use
+  // the server-only origin from BACKEND_API_URL.
   if (typeof window !== "undefined") {
-    return scope === "root" ? getRootProxyPath() : getApiProxyPath();
+    return scope === "root" ? getPublicBackendRootUrl() : getPublicBackendApiUrl();
   }
   return scope === "root" ? getBackendOrigin() : getDirectBackendApiUrl();
 }

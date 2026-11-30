@@ -21,7 +21,7 @@ This starts both services:
 
 To run one side at a time, use `npm run dev:frontend` and `npm run dev:backend` from the repository root, or `npm run dev` inside `frontend` / `backend`.
 
-The browser calls the same-origin paths `/backend-api/*` and `/backend-root/*`. Next.js rewrites them to `BACKEND_API_URL` + `BACKEND_API_PREFIX` and to the backend root. The backend does not send CORS headers, so browser code must not call the direct backend URL. Server-side service calls use the direct URL from `BACKEND_API_URL`. Override the defaults in `frontend/.env.local` (see `frontend/.env.example`).
+Browser service calls go directly to `NEXT_PUBLIC_BACKEND_API_URL` (`http://localhost:3001/api/v1` by default); root-mounted payments/notifications use its origin. The backend allows this origin through `CORS_ORIGIN` (`http://localhost:3000` by default). Server-side calls use the server-only `BACKEND_API_URL`. The `/backend-api/*` and `/backend-root/*` rewrites remain as optional fallbacks but are not added to service calls. Override URLs in `frontend/.env.local` (see `frontend/.env.example`).
 
 ## Passenger pages
 
@@ -95,7 +95,7 @@ npm run build
 npm run test:frontend
 ```
 
-From `frontend`, `npm run lint` runs ESLint. `npm run check:integration` starts a temporary mock backend and verifies that both Next.js proxy paths reach the configured backend URLs.
+From `frontend`, `npm run lint` runs ESLint. `npm run check:integration` starts a temporary mock backend and verifies that service calls use the configured backend URL directly (without `/backend-api`) and that the fallback rewrites still work.
 
 ## Prototype limitations
 

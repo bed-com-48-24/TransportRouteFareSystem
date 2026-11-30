@@ -10,6 +10,11 @@ FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+# NEXT_PUBLIC_* values are inlined at build time; pass the deployed backend URL here.
+ARG NEXT_PUBLIC_BACKEND_API_URL
+ARG NEXT_PUBLIC_SWAGGER_URL
+ENV NEXT_PUBLIC_BACKEND_API_URL=${NEXT_PUBLIC_BACKEND_API_URL}
+ENV NEXT_PUBLIC_SWAGGER_URL=${NEXT_PUBLIC_SWAGGER_URL}
 RUN npm run build
 
 FROM base AS runner

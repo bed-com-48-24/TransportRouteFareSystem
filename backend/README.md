@@ -13,7 +13,7 @@ npm run start:dev
 - Frontend proxy: `http://localhost:3000/backend-api/*` → `http://localhost:3001/api/v1/*`
 - Frontend root proxy: `http://localhost:3000/backend-root/*` → `http://localhost:3001/*`
 
-The backend intentionally sends no CORS headers. Browser requests must go through the Next.js rewrites above, not directly to this origin. From the repository root, `npm run dev` starts both apps and `npm run check:integration` verifies both proxy paths.
+CORS is enabled for `CORS_ORIGIN` (default `http://localhost:3000`), so the frontend can call this origin directly with `Authorization`, `Content-Type`, and `Idempotency-Key` headers. The Next.js rewrites above are kept only as a fallback. From the repository root, `npm run dev` starts both apps and `npm run check:integration` verifies the configured URLs and fallback rewrites.
 
 <p align="center">
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>

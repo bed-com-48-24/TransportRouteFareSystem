@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createServer as createHttpServer } from "node:http";
 import { createServer as createNetServer } from "node:net";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const rootDir = process.cwd();
 const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
@@ -109,7 +110,26 @@ const rootProxyPath = normalizePath(
 
 const mockBackendPort = await freePort();
 const mockBackendOrigin = `http://127.0.0.1:${mockBackendPort}`;
+const publicApiUrl = `${mockBackendOrigin}${backendPrefix}`;
 const frontendPort = await freePort();
+
+// Verify the browser-facing base URL resolves to the backend directly, with
+// no /backend-api prefix added by the service layer.
+process.env.NEXT_PUBLIC_BACKEND_API_URL = publicApiUrl;
+process.env.BACKEND_API_PREFIX = backendPrefix;
+const urlConfig = await import(
+  pathToFileURL(resolve(rootDir, "frontend/config/backend-urls.ts")).href
+);
+if (urlConfig.getPublicBackendApiUrl() !== publicApiUrl) {
+  throw new Error(
+    `Browser API base resolved to ${urlConfig.getPublicBackendApiUrl()}, expected ${publicApiUrl}`,
+  );
+}
+if (urlConfig.getPublicBackendRootUrl() !== mockBackendOrigin) {
+  throw new Error(
+    `Browser root base resolved to ${urlConfig.getPublicBackendRootUrl()}, expected ${mockBackendOrigin}`,
+  );
+}
 
 const mockBackend = createHttpServer((request, response) => {
   const path = new URL(request.url ?? "/", mockBackendOrigin).pathname;
@@ -189,7 +209,7 @@ try {
   }
 
   console.log(
-    `\nIntegration OK: ${apiProxyPath} -> ${backendPrefix}, ${rootProxyPath} -> /`,
+    `\nIntegration OK: browser base ${publicApiUrl} (no /backend-api prefix); fallback ${apiProxyPath} -> ${backendPrefix}, ${rootProxyPath} -> /`,
   );
 } catch (error) {
   console.error(`\nIntegration check failed: ${error.message}`);

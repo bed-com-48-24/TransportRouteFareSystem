@@ -9,7 +9,24 @@ import {
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-    app.useGlobalFilters(new HttpErrorFilter());
+
+  // The browser calls the backend directly using NEXT_PUBLIC_BACKEND_API_URL.
+  const allowedOrigins = (
+    process.env.CORS_ORIGIN ??
+    process.env.FRONTEND_URL ??
+    'http://localhost:3000'
+  )
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  app.enableCors({
+    origin: allowedOrigins,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
+    credentials: true,
+  });
+
+  app.useGlobalFilters(new HttpErrorFilter());
 
   app.useGlobalPipes(
     new ValidationPipe({

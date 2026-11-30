@@ -2,11 +2,20 @@ services:
   frontend:
     build:
       context: .
+      args:
+        # Inlined into the browser bundle at build time.
+        NEXT_PUBLIC_BACKEND_API_URL: ${NEXT_PUBLIC_BACKEND_API_URL:-http://localhost:3001/api/v1}
+        NEXT_PUBLIC_SWAGGER_URL: ${NEXT_PUBLIC_SWAGGER_URL:-http://localhost:3001/docs}
     image: sbus-frontend
     ports:
       - "3000:3000"
     environment:
       NODE_ENV: production
+      # Server-side service calls from inside the container.
+      BACKEND_API_URL: ${BACKEND_API_URL:-http://host.docker.internal:3001}
+      BACKEND_API_PREFIX: ${BACKEND_API_PREFIX:-/api/v1}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped
     healthcheck:
       test:
@@ -14,7 +23,7 @@ services:
           "CMD",
           "node",
           "-e",
-          "fetch('http://127.0.0.1:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+          "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
         ]
       interval: 30s
       timeout: 5s

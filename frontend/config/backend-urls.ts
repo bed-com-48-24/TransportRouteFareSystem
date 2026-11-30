@@ -69,14 +69,20 @@ export function getDirectBackendApiUrl(): string {
   return origin.endsWith(prefix) ? origin : `${origin}${prefix}`;
 }
 
-/**
- * Public documentation URL. Optional override keeps custom/deployed docs
- * links possible; normal clients should use backendApiUrl only for display.
- */
+/** Browser-facing API base. This is the URL the client fetches directly. */
 export function getPublicBackendApiUrl(): string {
   return trimTrailingSlashes(
     resolve(process.env.NEXT_PUBLIC_BACKEND_API_URL, getDirectBackendApiUrl()),
   );
+}
+
+/** Browser-facing origin for root-mounted endpoints (payments, notifications). */
+export function getPublicBackendRootUrl(): string {
+  const publicApiUrl = getPublicBackendApiUrl();
+  const prefix = getBackendApiPrefix();
+  return publicApiUrl.endsWith(prefix)
+    ? publicApiUrl.slice(0, -prefix.length)
+    : publicApiUrl;
 }
 
 /** Swagger UI URL for documentation links. */
