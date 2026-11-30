@@ -3,7 +3,7 @@
 #   DB_HOST, DB_PORT, DB_USER, DB_PASS, DB_NAME, JWT_SECRET
 # Optional: NODE_ENV, PORT, JWT_EXPIRES_IN, JWT_REFRESH_DAYS, HOLD_MINUTES
 #
-# Dokploy deploys this on the shared "dokploy" network and routes traffic
+# Dokploy deploys this on the shared "dokploy-network" and routes traffic
 # through its Traefik proxy, so no host port is published here.
 
 services:
@@ -12,7 +12,7 @@ services:
       context: .
       dockerfile: Dockerfile
     image: yendaroute-backend:local
-    container_name: yendaroute_backend
+    # No container_name: Dokploy/Swarm manages container names itself.
     restart: unless-stopped
     # Do NOT publish 3000 here: Dokploy/Traefik already binds the host ports.
     # The app still listens on 3000 inside the container.
@@ -23,7 +23,7 @@ services:
     # labels here instead, uncomment and replace your-domain.com:
     # labels:
     #   - "traefik.enable=true"
-    #   - "traefik.docker.network=dokploy"
+    #   - "traefik.docker.network=dokploy-network"
     #   - "traefik.http.routers.yendaroute.rule=Host(`your-domain.com`)"
     #   - "traefik.http.routers.yendaroute.entrypoints=websecure"
     #   - "traefik.http.routers.yendaroute.tls.certresolver=letsencrypt"
@@ -56,8 +56,8 @@ services:
       - "host.docker.internal:host-gateway"
 
     networks:
-      - dokploy
+      - dokploy-network
 
 networks:
-  dokploy:
+  dokploy-network:
     external: true
