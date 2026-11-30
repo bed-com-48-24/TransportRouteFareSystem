@@ -6,7 +6,8 @@
  * Server-side service calls use the direct origin + prefix.
  */
 
-export const DEFAULT_BACKEND_ORIGIN = "http://localhost:3001";
+export const DEFAULT_BACKEND_ORIGIN =
+  "http://test-maggiebackend-tkabau-18733b-169-58-167-64.sslip.io";
 export const DEFAULT_BACKEND_API_PREFIX = "/api/v1";
 export const DEFAULT_API_PROXY_PATH = "/backend-api";
 export const DEFAULT_ROOT_PROXY_PATH = "/backend-root";
