@@ -1,3 +1,4 @@
+import { createId } from "./id";
 import type { Booking } from "./types";
 
 const DEMO_NOTIFICATIONS_KEY = "routewise-demo-notifications-v1";
@@ -39,7 +40,7 @@ function requestRefresh(): void {
 function addDemoNotification(title: string, message: string, recipientEmail?: string): void {
   try {
     const notification: DemoNotification = {
-      id: `demo-${crypto.randomUUID()}`,
+      id: `demo-${createId()}`,
       title,
       message,
       read: false,
