@@ -27,6 +27,8 @@ For the test stack, copy `frontend/test-deploy.env.example` to `frontend/.env.lo
 
 Company/admin signup creates an administrator through `POST /api/v1/auth/register-admin`. Login redirects using the `role` returned by the backend, so an admin account always opens the admin workspace even when signed in from `/login`.
 
+When backend seeding is enabled, sign in with `admin@yendaroute.test` / `Admin@123` for the admin workspace, `passenger@yendaroute.test` / `Passenger@123` for passenger flows, or `driver@yendaroute.test` / `Driver@123` for the driver workspace. Client-side IDs use a fallback when Web Crypto is unavailable, so these flows also work on the plain-HTTP test deployment.
+
 ## Passenger pages
 
 - `/` — welcome page linking straight to sign-in and trip exploration.

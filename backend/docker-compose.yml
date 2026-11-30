@@ -2,7 +2,7 @@
 # Every variable has a default so the stack starts with no extra configuration.
 # Override these in Dokploy's Environment tab / a .env file for real deployments:
 #   DB_HOST, DB_PORT, DB_USER, DB_PASS, DB_NAME, JWT_SECRET
-# Optional: NODE_ENV, PORT, CORS_ORIGIN, JWT_EXPIRES_IN, JWT_REFRESH_DAYS, HOLD_MINUTES
+# Optional: NODE_ENV, PORT, CORS_ORIGIN, JWT_EXPIRES_IN, JWT_REFRESH_DAYS, HOLD_MINUTES, SEED_MOCK_DATA
 #
 # Local default matches frontend/.env.local: backend on 3001, frontend on 3000.
 # Dokploy deploys this on the shared "dokploy-network" and routes traffic
@@ -53,6 +53,7 @@ services:
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
       JWT_REFRESH_DAYS: ${JWT_REFRESH_DAYS:-7}
       ALLOW_ADMIN_SIGNUP: ${ALLOW_ADMIN_SIGNUP:-true}
+      SEED_MOCK_DATA: ${SEED_MOCK_DATA:-true}
       HOLD_MINUTES: ${HOLD_MINUTES:-10}
 
     # Only needed if DB_HOST=host.docker.internal points at a DB on the server

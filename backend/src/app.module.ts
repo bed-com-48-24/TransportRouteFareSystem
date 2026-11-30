@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './auth/auth.module';
 import { StopsModule } from './stops/stops.module';
 import { RoutesModule } from './routes/routes.module';
@@ -40,6 +41,7 @@ import { NotificationsModule } from './notifications/notifications.module';
       }),
     }),
 
+    DatabaseModule,
     AuthModule,
     StopsModule,
     RoutesModule,

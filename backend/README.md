@@ -22,6 +22,18 @@ CORS is enabled for `CORS_ORIGIN` (default: localhost plus `http://test-maggiefr
 - Login and registration normalize email to lowercase, so `Admin@Example.com` and `admin@example.com` are the same account.
 - Login responses include `user.role`, and the frontend uses that value to choose the admin/passenger/driver workspace. Changing which backend URL the frontend points to clears stale browser sessions because tokens are backend-specific.
 
+### Demo data
+
+On startup the backend inserts demo data when those records are missing. It is idempotent, so restarts do not duplicate accounts, stops, routes, fares, vehicles, or schedules. Set `SEED_MOCK_DATA=false` to disable it for a real production database.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@yendaroute.test` | `Admin@123` |
+| Passenger | `passenger@yendaroute.test` | `Passenger@123` |
+| Driver | `driver@yendaroute.test` | `Driver@123` |
+
+The seed data also includes Blantyre/Limbe, Blantyre/Zomba, and Lilongwe/Mzuzu routes with active daily schedules.
+
 <p align="center">
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>
