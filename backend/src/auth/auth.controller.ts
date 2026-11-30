@@ -30,6 +30,11 @@ export class AuthController {
     return this.auth.register(dto);
   }
 
+  @Post('register-admin')
+  registerAdmin(@Body() dto: RegisterDto) {
+    return this.auth.registerAdmin(dto);
+  }
+
   @Post('login')
   login(@Body() dto: LoginDto) {
     return this.auth.login(dto);

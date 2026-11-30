@@ -52,6 +52,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-yendaroute-local-dev-secret-change-me}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
       JWT_REFRESH_DAYS: ${JWT_REFRESH_DAYS:-7}
+      ALLOW_ADMIN_SIGNUP: ${ALLOW_ADMIN_SIGNUP:-true}
       HOLD_MINUTES: ${HOLD_MINUTES:-10}
 
     # Only needed if DB_HOST=host.docker.internal points at a DB on the server

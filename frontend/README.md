@@ -23,7 +23,9 @@ To run one side at a time, use `npm run dev:frontend` and `npm run dev:backend` 
 
 Browser service calls go directly to `NEXT_PUBLIC_BACKEND_API_URL` (the test deployment backend by default); root-mounted payments/notifications use its origin. The backend allows this origin through `CORS_ORIGIN` (localhost and the test frontend origin by default). Server-side calls use the server-only `BACKEND_API_URL`. The `/backend-api/*` and `/backend-root/*` rewrites remain as optional fallbacks but are not added to service calls. Override URLs in `frontend/.env.local` (see `frontend/.env.example`).
 
-For the test stack, copy `frontend/test-deploy.env.example` to `frontend/.env.local`, then rebuild/restart the frontend. It points calls to `http://test-maggiebackend-tkabau-18733b-169-58-167-64.sslip.io`.
+For the test stack, copy `frontend/test-deploy.env.example` to `frontend/.env.local`, then rebuild/restart the frontend. It points calls to `http://test-maggiebackend-tkabau-18733b-169-58-167-64.sslip.io`. For the original local database instead, set `BACKEND_API_URL=http://localhost:3001` and rebuild; data does not move when the backend URL changes, and stale sessions are cleared automatically.
+
+Company/admin signup creates an administrator through `POST /api/v1/auth/register-admin`. Login redirects using the `role` returned by the backend, so an admin account always opens the admin workspace even when signed in from `/login`.
 
 ## Passenger pages
 

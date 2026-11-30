@@ -1,4 +1,11 @@
 import { ApiError, clearAuth, loginAccount, registerAccount, saveAuth, type BackendRole } from "./backend-api";
+import {
+  clearAllClientSessions,
+  clearSessionsIfBackendChanged,
+  PASSENGER_SESSION_KEY,
+  REMEMBERED_PASSENGER_SESSION_KEY,
+} from "./session-keys";
+import { getPublicBackendApiUrl } from "@/config/backend-urls";
 import * as authApi from "@/services/auth.service";
 
 export type PassengerSession = {
@@ -13,8 +20,8 @@ export type AuthenticatedAccount = {
 
 /** Kept for the admin workspace's local passenger list. */
 export const PASSENGER_ACCOUNTS_KEY = "routewise-passenger-accounts-v2";
-const SESSION_KEY = "routewise-passenger-session-v1";
-const REMEMBERED_SESSION_KEY = "routewise-passenger-session-remembered-v1";
+const SESSION_KEY = PASSENGER_SESSION_KEY;
+const REMEMBERED_SESSION_KEY = REMEMBERED_PASSENGER_SESSION_KEY;
 
 function saveSession(session: PassengerSession, remember = false): void {
   const value = JSON.stringify(session);
@@ -94,6 +101,7 @@ export async function loginPassenger(
 }
 
 export function readPassengerSession(): PassengerSession | null {
+  clearSessionsIfBackendChanged(getPublicBackendApiUrl());
   const raw =
     sessionStorage.getItem(SESSION_KEY) ??
     localStorage.getItem(REMEMBERED_SESSION_KEY);
@@ -114,12 +122,7 @@ export function readPassengerSession(): PassengerSession | null {
 
 export function logoutPassenger(): void {
   void authApi.logout().catch(() => undefined);
-  sessionStorage.removeItem(SESSION_KEY);
-  try {
-    localStorage.removeItem(REMEMBERED_SESSION_KEY);
-  } catch {
-    // Ignore blocked storage.
-  }
+  clearAllClientSessions();
   clearAuth();
 }
 

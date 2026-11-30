@@ -10,7 +10,7 @@ import {
   readAuth,
   saveAuth,
 } from "@/services/auth-storage";
-import { login, register, requestAdmin } from "@/services/auth.service";
+import { login, register, registerAdmin, requestAdmin } from "@/services/auth.service";
 import { ApiError } from "@/services/http";
 import type { AuthPayload, BackendRole, BackendUser } from "@/services/types";
 
@@ -24,6 +24,15 @@ export function registerAccount(input: {
   password: string;
 }): Promise<AuthPayload> {
   return register(input);
+}
+
+export function registerAdminAccount(input: {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+}): Promise<AuthPayload> {
+  return registerAdmin(input);
 }
 
 export function loginAccount(email: string, password: string): Promise<AuthPayload> {

@@ -15,6 +15,13 @@ npm run start:dev
 
 CORS is enabled for `CORS_ORIGIN` (default: localhost plus `http://test-maggiefrontend-sgapw4-1228ed-169-58-167-64.sslip.io`), so the frontend can call this origin directly with `Authorization`, `Content-Type`, and `Idempotency-Key` headers. The Next.js rewrites above are kept only as a fallback. From the repository root, `npm run dev` starts both apps and `npm run check:integration` verifies the configured URLs and fallback rewrites.
 
+### Accounts and roles
+
+- `POST /api/v1/auth/register` creates a passenger.
+- `POST /api/v1/auth/register-admin` creates an administrator. It is enabled by `ALLOW_ADMIN_SIGNUP=true`; set it to `false` in production and promote admins with `GET /api/v1/auth/requests?type=admin` and `POST /api/v1/auth/requests/:id/approve` instead.
+- Login and registration normalize email to lowercase, so `Admin@Example.com` and `admin@example.com` are the same account.
+- Login responses include `user.role`, and the frontend uses that value to choose the admin/passenger/driver workspace. Changing which backend URL the frontend points to clears stale browser sessions because tokens are backend-specific.
+
 <p align="center">
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>

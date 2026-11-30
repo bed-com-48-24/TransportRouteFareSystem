@@ -1,6 +1,7 @@
 
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -42,9 +43,23 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto) {
-    const existing = await this.users.findOne({
-      where: { email: dto.email },
-    });
+    return this.createAccount(dto, UserRole.PASSENGER);
+  }
+
+  /** Company/admin signup. Disable in production with ALLOW_ADMIN_SIGNUP=false. */
+  async registerAdmin(dto: RegisterDto) {
+    if (process.env.ALLOW_ADMIN_SIGNUP === 'false') {
+      throw new ForbiddenException('Administrator signup is disabled');
+    }
+    return this.createAccount(dto, UserRole.ADMIN);
+  }
+
+  private async createAccount(dto: RegisterDto, role: UserRole) {
+    const email = dto.email.trim().toLowerCase();
+    const existing = await this.users
+      .createQueryBuilder('u')
+      .where('LOWER(u.email) = LOWER(:email)', { email })
+      .getOne();
 
     if (existing) {
       throw new ConflictException('Email already registered');
@@ -54,9 +69,10 @@ export class AuthService {
 
     const user = this.users.create({
       fullName: dto.name,
-      email: dto.email,
+      email,
       phoneNumber: dto.phone || null,
       passwordHash,
+      role,
     });
 
     await this.users.save(user);
@@ -65,10 +81,11 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
+    const email = dto.email.trim().toLowerCase();
     const user = await this.users
       .createQueryBuilder('u')
       .addSelect('u.passwordHash')
-      .where('u.email = :email', { email: dto.email })
+      .where('LOWER(u.email) = LOWER(:email)', { email })
       .getOne();
 
     if (!user || !user.isActive) {
@@ -312,6 +329,7 @@ export class AuthService {
       refreshToken,
       user: {
         id: user.id,
+        email: user.email,
         fullName: user.fullName,
         role: user.role,
       },

@@ -36,6 +36,7 @@ services:
       JWT_SECRET: c85dc555224ca82058c7f7182d209cdc9906f14f6702d8e967cc93a033f0a327
       JWT_EXPIRES_IN: 1h
       PAYMENT_WEBHOOK_SECRET: yendaroute_webhook_secret
+      ALLOW_ADMIN_SIGNUP: "true"
       HOLD_MINUTES: 10
     ports:
       # Host 3000 is reserved for the Next.js frontend; backend docs are on 3001.

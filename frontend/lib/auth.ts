@@ -1,21 +1,24 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import { KEYS } from "./seed";
-import { loginPassengerWithRole } from "./passenger-auth";
+import { getPublicBackendApiUrl } from "@/config/backend-urls";
 import {
   clearAuth,
   loginAccount,
-  registerAccount,
-  requestAdminAccess,
   saveAuth,
 } from "./backend-api";
+import { loginPassengerWithRole } from "./passenger-auth";
+import {
+  clearAllClientSessions,
+  clearSessionsIfBackendChanged,
+  GENERAL_SESSION_KEY,
+  REMEMBERED_SESSION_KEY,
+} from "./session-keys";
 import * as authApi from "@/services/auth.service";
 
 export type SessionRole = "admin" | "passenger" | "driver";
 export type Session = { email: string; role: SessionRole } | null;
 
-const REMEMBERED_SESSION_KEY = "sbus_remembered_session_v1";
 const ADMIN_PROFILES_KEY = "sbus_admin_profiles_v1";
 
 type AdminProfile = { companyName: string; email: string };
@@ -23,9 +26,10 @@ type AdminProfile = { companyName: string; email: string };
 const listeners = new Set<() => void>();
 
 function readRaw(): string | null {
+  clearSessionsIfBackendChanged(getPublicBackendApiUrl());
   try {
     return (
-      sessionStorage.getItem(KEYS.session) ??
+      sessionStorage.getItem(GENERAL_SESSION_KEY) ??
       localStorage.getItem(REMEMBERED_SESSION_KEY)
     );
   } catch {
@@ -68,7 +72,7 @@ function demoDisplayName(email: string): string {
 
 function startSession(email: string, role: SessionRole, remember = false) {
   const value = JSON.stringify({ email, role });
-  sessionStorage.setItem(KEYS.session, value);
+  sessionStorage.setItem(GENERAL_SESSION_KEY, value);
   try {
     if (remember) {
       localStorage.setItem(REMEMBERED_SESSION_KEY, value);
@@ -81,8 +85,46 @@ function startSession(email: string, role: SessionRole, remember = false) {
   listeners.forEach((fn) => fn());
 }
 
-function startAdminSession(email: string, remember = false) {
-  startSession(email, "admin", remember);
+function toSessionRole(role: unknown): SessionRole | null {
+  return role === "admin" || role === "driver" || role === "passenger"
+    ? role
+    : null;
+}
+
+/** Sign in through the backend and store the role the backend actually returned. */
+async function loginWithRole(
+  email: string,
+  password: string,
+  remember: boolean,
+  expectedRole?: SessionRole,
+): Promise<SessionRole | null> {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedEmail || !password) return null;
+
+  const auth = await loginAccount(normalizedEmail, password);
+  const role = toSessionRole(auth.user.role);
+
+  if (!role) {
+    clearAuth();
+    throw new Error("The backend did not return a valid account role.");
+  }
+  if (expectedRole && role !== expectedRole) {
+    clearAuth();
+    throw new Error(
+      `This account has the ${role} role, not ${expectedRole}. Sign in through the ${role} area instead.`,
+    );
+  }
+
+  const sessionEmail = auth.user.email?.trim().toLowerCase() || normalizedEmail;
+  saveAuth(auth, remember);
+  if (role === "admin" && !readAdminProfiles()[sessionEmail]) {
+    saveAdminProfile(
+      sessionEmail,
+      auth.user.fullName || demoDisplayName(sessionEmail),
+    );
+  }
+  startSession(sessionEmail, role, remember);
+  return role;
 }
 
 export async function registerAdmin(
@@ -90,7 +132,7 @@ export async function registerAdmin(
   email: string,
   password: string,
   phone = "",
-): Promise<void> {
+): Promise<SessionRole> {
   const normalizedCompanyName = companyName.trim();
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedPhone = phone.trim();
@@ -105,47 +147,34 @@ export async function registerAdmin(
     throw new Error("Enter a company phone number for the administrator request.");
   }
 
-  // The backend has no self-service admin creation: create the account, then
-  // submit an admin-access request that an existing administrator must approve.
-  const auth = await registerAccount({
+  // The backend creates this account with the admin role directly. The
+  // session is built from the role it returns, not from the form used.
+  const auth = await authApi.registerAdmin({
     name: normalizedCompanyName,
     email: normalizedEmail,
     phone: normalizedPhone,
     password,
   });
 
-  try {
-    await requestAdminAccess(
-      auth.accessToken,
-      `Company account request for ${normalizedCompanyName}`,
-    );
-  } finally {
+  const role = toSessionRole(auth.user.role);
+  if (role !== "admin") {
     clearAuth();
+    throw new Error("The backend did not create an administrator account.");
   }
 
-  saveAdminProfile(normalizedEmail, normalizedCompanyName);
+  const sessionEmail = auth.user.email?.trim().toLowerCase() || normalizedEmail;
+  saveAuth(auth, false);
+  saveAdminProfile(sessionEmail, auth.user.fullName || normalizedCompanyName);
+  startSession(sessionEmail, "admin", false);
+  return "admin";
 }
 
 export async function loginAdmin(
   email: string,
   password: string,
   remember = false,
-): Promise<boolean> {
-  const normalizedEmail = email.trim().toLowerCase();
-  if (!normalizedEmail || !password) {
-    return false;
-  }
-
-  // Passengers and admins share the same /auth/login endpoint. The admin role
-  // is applied here because the visitor used the company-admin form.
-  const auth = await loginAccount(normalizedEmail, password);
-
-  saveAuth(auth, remember);
-  if (!readAdminProfiles()[normalizedEmail]) {
-    saveAdminProfile(normalizedEmail, auth.user.fullName || demoDisplayName(normalizedEmail));
-  }
-  startAdminSession(normalizedEmail, remember);
-  return true;
+): Promise<SessionRole | null> {
+  return loginWithRole(email, password, remember, "admin");
 }
 
 export type { AdminProfile };
@@ -195,39 +224,35 @@ export async function loginUser(
     return null;
   }
 
+  const role = toSessionRole(account.role);
+  if (!role) {
+    clearAuth();
+    throw new Error("The backend did not return a valid account role.");
+  }
+
   const sessionEmail = account.session.email.trim().toLowerCase();
-  if (account.role === "admin" && !readAdminProfiles()[sessionEmail]) {
+  if (role === "admin" && !readAdminProfiles()[sessionEmail]) {
     saveAdminProfile(
       sessionEmail,
       account.session.fullName || demoDisplayName(sessionEmail),
     );
   }
 
-  startSession(sessionEmail, account.role, remember);
-  return account.role;
+  startSession(sessionEmail, role, remember);
+  return role;
 }
 
-export async function loginDriver(email: string, password: string, remember = false): Promise<boolean> {
-  const normalizedEmail = email.trim().toLowerCase();
-  if (!normalizedEmail || !password) return false;
-  const auth = await loginAccount(normalizedEmail, password);
-  if (auth.user.role !== "driver") {
-    clearAuth();
-    throw new Error("This account does not have the driver role. Ask an administrator to approve your driver request.");
-  }
-  saveAuth(auth, remember);
-  startSession(normalizedEmail, "driver", remember);
-  return true;
+export async function loginDriver(
+  email: string,
+  password: string,
+  remember = false,
+): Promise<SessionRole | null> {
+  return loginWithRole(email, password, remember, "driver");
 }
 
 export function logout() {
   void authApi.logout().catch(() => undefined);
-  sessionStorage.removeItem(KEYS.session);
-  try {
-    localStorage.removeItem(REMEMBERED_SESSION_KEY);
-  } catch {
-    // Ignore blocked storage.
-  }
+  clearAllClientSessions();
   clearAuth();
   listeners.forEach((fn) => fn());
 }

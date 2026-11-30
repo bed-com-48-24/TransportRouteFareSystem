@@ -147,14 +147,12 @@ export default function AccountAccessForm({ role }: { role: AccountRole }) {
         }
 
         if (isAdmin) {
-          await registerAdmin(companyName, email, password, phone);
+          const createdRole = await registerAdmin(companyName, email, password, phone);
           setPassword("");
           setConfirmPassword("");
           setPhone("");
           setCreating(false);
-          setInfo(
-            "Company account request submitted. An existing administrator must approve it before you can sign in here.",
-          );
+          router.push(destinationForRole(createdRole));
           return;
         }
 
@@ -169,10 +167,11 @@ export default function AccountAccessForm({ role }: { role: AccountRole }) {
         return;
       }
 
+      // The backend role decides the destination, regardless of which form was used.
       const signedInRole: SessionRole | null = isAdmin
-        ? (await loginAdmin(email, password, remember)) ? "admin" : null
+        ? await loginAdmin(email, password, remember)
         : isDriver
-          ? (await loginDriver(email, password, remember)) ? "driver" : null
+          ? await loginDriver(email, password, remember)
           : await loginUser(email, password, remember);
 
       if (!signedInRole) {
@@ -215,7 +214,7 @@ export default function AccountAccessForm({ role }: { role: AccountRole }) {
         <h1 id="login-title" className="account-title-centered">
           {creating
             ? isAdmin
-              ? "Request a company account"
+              ? "Create a company admin account"
               : "Create a user account"
               : isAdmin
               ? "Company admin sign in"
@@ -271,7 +270,7 @@ export default function AccountAccessForm({ role }: { role: AccountRole }) {
           {creating && (
             <p className="account-footnote">
               {isAdmin
-                ? "Use an email address belonging to your company. Requests are reviewed by an existing administrator."
+                ? "Use an email address belonging to your company. This account is created with administrator access."
                 : "Use your email address."}
             </p>
           )}
@@ -372,9 +371,9 @@ export default function AccountAccessForm({ role }: { role: AccountRole }) {
           <button className="account-submit" type="submit" disabled={busy}>
             {busy
               ? creating
-                ? isAdmin ? "Submitting request…" : "Creating account…"
+                ? isAdmin ? "Creating admin account…" : "Creating account…"
                 : "Signing in…"
-              : creating ? (isAdmin ? "Request company account" : "Create account") : isAdmin ? "Sign in as company admin" : isDriver ? "Sign in as driver" : "Sign in"}
+              : creating ? (isAdmin ? "Create company admin account" : "Create account") : isAdmin ? "Sign in as company admin" : isDriver ? "Sign in as driver" : "Sign in"}
             <span aria-hidden="true">→</span>
           </button>
           {error && <p className="account-message" role="alert">{error}</p>}

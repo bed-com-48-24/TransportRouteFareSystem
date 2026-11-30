@@ -29,6 +29,15 @@ export function register(input: RegisterInput): Promise<AuthPayload> {
   });
 }
 
+/** Company/admin signup. The backend assigns the admin role directly. */
+export function registerAdmin(input: RegisterInput): Promise<AuthPayload> {
+  return apiRequest<AuthPayload>("/auth/register-admin", {
+    method: "POST",
+    body: input,
+    auth: false,
+  });
+}
+
 export function login(input: LoginInput): Promise<AuthPayload> {
   return apiRequest<AuthPayload>("/auth/login", {
     method: "POST",

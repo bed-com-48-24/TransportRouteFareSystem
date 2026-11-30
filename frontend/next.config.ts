@@ -9,9 +9,10 @@ import {
 const nextConfig: NextConfig = {
   output: "standalone",
   async rewrites() {
-    // The backend sends no CORS headers, so the browser calls these same-origin
-    // paths and Next.js forwards them. Most controllers sit under
-    // BACKEND_API_PREFIX; payments and notifications are mounted at the root.
+    // Optional same-origin fallback paths. Normal service calls use
+    // NEXT_PUBLIC_BACKEND_API_URL directly; these rewrites remain useful when
+    // CORS cannot be enabled. Most controllers sit under BACKEND_API_PREFIX;
+    // payments and notifications are mounted at the root.
     const backendOrigin = getBackendOrigin();
     const backendPrefix = getBackendApiPrefix();
     const apiProxyPath = getApiProxyPath();

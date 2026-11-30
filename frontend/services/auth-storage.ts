@@ -1,6 +1,6 @@
+import { getPublicBackendApiUrl } from "../config/backend-urls";
+import { AUTH_KEY, clearSessionsIfBackendChanged } from "../lib/session-keys";
 import type { AuthPayload } from "./types";
-
-const AUTH_KEY = "routewise-backend-auth-v1";
 
 function stores(): Storage[] {
   if (typeof window === "undefined") return [];
@@ -21,6 +21,7 @@ export function saveAuth(auth: AuthPayload, remember = false): void {
 }
 
 export function readAuth(): AuthPayload | null {
+  clearSessionsIfBackendChanged(getPublicBackendApiUrl());
   for (const store of stores()) {
     try {
       const raw = store.getItem(AUTH_KEY);
