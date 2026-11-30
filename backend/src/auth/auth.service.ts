@@ -2,19 +2,26 @@
 import {
   ConflictException,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, IsNull } from 'typeorm';
+import { Repository, IsNull, FindOptionsWhere } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { createHash, randomUUID } from 'crypto';
 
-import { User } from './entities/user.entity';
+import { User, UserRole } from './entities/user.entity';
 import { TokenBlacklist } from './entities/token-blacklist.entity';
 import { RefreshToken } from './entities/refresh-token.entity';
+import {
+  RoleRequest,
+  RequestStatus,
+  RequestType,
+} from './entities/role-request.entity';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { RequestRoleDto } from './dto/request-role.dto';
 
 @Injectable()
 export class AuthService {
@@ -27,6 +34,9 @@ export class AuthService {
 
     @InjectRepository(RefreshToken)
     private refreshTokens: Repository<RefreshToken>,
+
+    @InjectRepository(RoleRequest)
+    private roleRequests: Repository<RoleRequest>,
 
     private jwt: JwtService,
   ) {}
@@ -78,6 +88,79 @@ export class AuthService {
     return this.users.findOne({
       where: { id: userId },
     });
+  }
+
+  async requestRole(userId: number, type: RequestType, dto: RequestRoleDto) {
+    const user = await this.users.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+
+    const pending = await this.roleRequests.findOne({
+      where: { userId, type, status: RequestStatus.PENDING },
+    });
+    if (pending) {
+      throw new ConflictException('A pending role request already exists');
+    }
+
+    const request = this.roleRequests.create({
+      userId,
+      type,
+      status: RequestStatus.PENDING,
+      reason: type === RequestType.ADMIN ? dto.reason ?? null : null,
+      licenseId: type === RequestType.DRIVER ? dto.licenseId ?? null : null,
+    });
+    await this.roleRequests.save(request);
+
+    return {
+      id: request.id,
+      type: request.type,
+      status: request.status,
+      reason: request.reason,
+      licenseId: request.licenseId,
+      createdAt: request.createdAt,
+    };
+  }
+
+  async listRoleRequests(type?: RequestType) {
+    const where: FindOptionsWhere<RoleRequest> = type ? { type } : {};
+    return this.roleRequests.find({
+      where,
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async approveRoleRequest(id: number) {
+    const request = await this.roleRequests.findOne({ where: { id } });
+    if (!request) {
+      throw new NotFoundException('Role request not found');
+    }
+    if (request.status !== RequestStatus.PENDING) {
+      throw new ConflictException('Role request has already been resolved');
+    }
+
+    const user = await this.users.findOne({ where: { id: request.userId } });
+    if (!user) {
+      throw new NotFoundException('Requesting user not found');
+    }
+
+    user.role =
+      request.type === RequestType.ADMIN ? UserRole.ADMIN : UserRole.DRIVER;
+    if (request.type === RequestType.DRIVER && request.licenseId) {
+      user.licenseId = request.licenseId;
+    }
+    await this.users.save(user);
+
+    request.status = RequestStatus.APPROVED;
+    await this.roleRequests.save(request);
+
+    return {
+      id: request.id,
+      userId: user.id,
+      type: request.type,
+      status: request.status,
+      role: user.role,
+    };
   }
 
   async refresh(refreshToken: string) {

@@ -24,7 +24,8 @@ services:
     container_name: yendaroute_api
     environment:
       NODE_ENV: production
-      PORT: 3000
+      # Matches frontend/.env.local BACKEND_API_URL=http://localhost:3001.
+      PORT: 3001
       DB_HOST: db
       DB_PORT: 5432
       DB_USER: yenda
@@ -36,9 +37,8 @@ services:
       PAYMENT_WEBHOOK_SECRET: yendaroute_webhook_secret
       HOLD_MINUTES: 10
     ports:
-      # Defaults to 3000 to match the handoff URL (http://localhost:3000/docs).
-      # If host 3000 is already used by the Next.js frontend, run with API_PORT=3001.
-      - "${API_PORT:-3000}:3000"
+      # Host 3000 is reserved for the Next.js frontend; backend docs are on 3001.
+      - "${API_PORT:-3001}:3001"
     depends_on:
       db:
         condition: service_healthy

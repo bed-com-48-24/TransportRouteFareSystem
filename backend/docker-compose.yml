@@ -4,6 +4,7 @@
 #   DB_HOST, DB_PORT, DB_USER, DB_PASS, DB_NAME, JWT_SECRET
 # Optional: NODE_ENV, PORT, JWT_EXPIRES_IN, JWT_REFRESH_DAYS, HOLD_MINUTES
 #
+# Local default matches frontend/.env.local: backend on 3001, frontend on 3000.
 # Dokploy deploys this on the shared "dokploy-network" and routes traffic
 # through its Traefik proxy, so no host port is published here.
 
@@ -15,10 +16,10 @@ services:
     image: yendaroute-backend:local
     # No container_name: Dokploy/Swarm manages container names itself.
     restart: unless-stopped
-    # Do NOT publish 3000 here: Dokploy/Traefik already binds the host ports.
-    # The app still listens on 3000 inside the container.
+    # Do NOT publish 3001 here: Dokploy/Traefik already binds the host ports.
+    # The app still listens on 3001 inside the container.
     # ports:
-    #   - "3000:3000"
+    #   - "3001:3001"
 
     # Manage routing through the Domains tab in Dokploy. If you prefer to set
     # labels here instead, uncomment and replace your-domain.com:
@@ -28,11 +29,11 @@ services:
     #   - "traefik.http.routers.yendaroute.rule=Host(`your-domain.com`)"
     #   - "traefik.http.routers.yendaroute.entrypoints=websecure"
     #   - "traefik.http.routers.yendaroute.tls.certresolver=letsencrypt"
-    #   - "traefik.http.services.yendaroute.loadbalancer.server.port=3000"
+    #   - "traefik.http.services.yendaroute.loadbalancer.server.port=3001"
 
     environment:
       NODE_ENV: ${NODE_ENV:-production}
-      PORT: ${PORT:-3000}
+      PORT: ${PORT:-3001}
 
       # External database connection - override these for your real database
       DB_HOST: ${DB_HOST:-host.docker.internal}

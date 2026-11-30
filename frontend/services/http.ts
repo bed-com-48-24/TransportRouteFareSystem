@@ -1,3 +1,11 @@
+import {
+  getApiProxyPath,
+  getBackendDocsUrl,
+  getBackendOrigin,
+  getDirectBackendApiUrl,
+  getPublicBackendApiUrl,
+  getRootProxyPath,
+} from "../config/backend-urls";
 import { getAccessToken } from "./auth-storage";
 import type { Paginated } from "./types";
 
@@ -24,20 +32,11 @@ export type RequestOptions = {
   headers?: Record<string, string>;
 };
 
-const BACKEND_ORIGIN = (process.env.BACKEND_API_URL ?? "http://localhost:3001").replace(/\/+$/, "");
-const API_PREFIX = (process.env.BACKEND_API_PREFIX ?? "/api/v1").replace(/\/+$/, "");
+/** Direct backend API base, for documentation links only (never browser fetches). */
+export const backendApiUrl = getPublicBackendApiUrl();
 
-// The backend sends no CORS headers, so the browser talks to these same-origin
-// paths, which next.config.ts rewrites to BACKEND_API_URL.
-const V1_PROXY_PATH = process.env.NEXT_PUBLIC_API_PROXY_PATH ?? "/backend-api";
-const ROOT_PROXY_PATH = process.env.NEXT_PUBLIC_API_ROOT_PROXY_PATH ?? "/backend-root";
-
-/** Direct backend API base (http://localhost:3001/api/v1). */
-export const backendApiUrl =
-  process.env.NEXT_PUBLIC_BACKEND_API_URL ?? "http://localhost:3001/api/v1";
-
-/** Swagger UI for the backend (http://localhost:3001/docs). */
-export const apiDocsUrl = process.env.NEXT_PUBLIC_SWAGGER_URL ?? "http://localhost:3001/docs";
+/** Swagger UI for the backend. */
+export const apiDocsUrl = getBackendDocsUrl();
 
 export class ApiError extends Error {
   readonly status: number;
@@ -115,10 +114,12 @@ function errorFromBody(body: unknown, status: number): ApiError {
 }
 
 function baseUrl(scope: ApiScope): string {
+  // The backend sends no CORS headers, so the browser uses same-origin paths
+  // that next.config.ts rewrites. Server-side calls go straight to the backend.
   if (typeof window !== "undefined") {
-    return scope === "root" ? ROOT_PROXY_PATH : V1_PROXY_PATH;
+    return scope === "root" ? getRootProxyPath() : getApiProxyPath();
   }
-  return scope === "root" ? BACKEND_ORIGIN : `${BACKEND_ORIGIN}${API_PREFIX}`;
+  return scope === "root" ? getBackendOrigin() : getDirectBackendApiUrl();
 }
 
 function queryString(query?: Record<string, QueryValue>): string {

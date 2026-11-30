@@ -43,7 +43,8 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document);
 
-  const port = process.env.PORT ?? 3000;
+  // Keep this in sync with frontend/.env.local BACKEND_API_URL (localhost:3001).
+  const port = Number(process.env.PORT ?? 3001);
   await app.listen(port);
   console.log(`🚀 Server running on http://localhost:${port}`);
   console.log(`📚 Swagger docs at http://localhost:${port}/docs`);
