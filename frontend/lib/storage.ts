@@ -2,6 +2,8 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 
+import { createId } from "./id";
+
 const listeners = new Map<string, Set<() => void>>();
 
 function emit(key: string) {
@@ -66,5 +68,5 @@ export function useStoredList<T>(key: string, seed: T[]): T[] {
 }
 
 export function newId(prefix: string) {
-  return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+  return `${prefix}-${createId().slice(0, 8)}`;
 }

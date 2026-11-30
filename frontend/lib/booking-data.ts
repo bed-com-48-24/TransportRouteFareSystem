@@ -1,3 +1,4 @@
+import { createId } from "./id";
 import { reserveBooking } from "./seat-inventory.mjs";
 import { KEYS } from "./seed";
 import { loadList, saveList } from "./storage";
@@ -282,7 +283,7 @@ export async function createBooking(
     writeBookings: saveBookings,
     createBooking: () => ({
       ...input,
-      reference: `TR-${crypto.randomUUID().replaceAll("-", "").slice(0, 10).toUpperCase()}`,
+      reference: `TR-${createId().replaceAll("-", "").slice(0, 10).toUpperCase()}`,
       status: "confirmed",
       createdAt: new Date().toISOString(),
     }),

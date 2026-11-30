@@ -1,3 +1,4 @@
+import { createId } from "../lib/id";
 import { apiRequest, apiRequestList, apiRequestPage } from "./http";
 import type { Booking, BookingStatus, Paginated } from "./types";
 
@@ -27,10 +28,7 @@ export type PassengerDetailsInput = {
 };
 
 function randomIdempotencyKey(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return crypto.randomUUID();
-  }
-  return `bk-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return createId();
 }
 
 /**
